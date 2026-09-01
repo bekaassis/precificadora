@@ -414,7 +414,8 @@
       {nome:"Mercado Livre Clássico",com:12,fixa:0,frete:0},
       {nome:"Mercado Livre Premium",com:17,fixa:0,frete:0},
       {nome:"Elo7",com:12,fixa:0,frete:0},
-      {nome:"Site próprio (cartão)",com:5,fixa:0.60,frete:0}
+      {nome:"Site próprio (cartão)",com:5,fixa:0.60,frete:0},
+      {nome:"Consignação (revendedor 35%)",com:35,fixa:0,frete:0}
     ],
     faixas:[
       {nome:"Varejo",qtd:1,margem:40},
@@ -434,7 +435,15 @@
       if(!raw) return clone(DEFAULTS);
       var s=JSON.parse(raw);
       var d=clone(DEFAULTS);
-      return Object.assign(d,s,{entradas:Object.assign(d.entradas,s.entradas||{})});
+      var m=Object.assign(d,s,{entradas:Object.assign(d.entradas,s.entradas||{})});
+      // acrescenta canais/materiais padrão novos que ainda não estejam no estado salvo
+      ["canais","materiais"].forEach(function(k){
+        if(!Array.isArray(m[k])) m[k]=clone(DEFAULTS[k]);
+        DEFAULTS[k].forEach(function(item){
+          if(!m[k].some(function(x){ return x.nome===item.nome; })) m[k].push(clone(item));
+        });
+      });
+      return m;
     }catch(e){ return clone(DEFAULTS); }
   }
   function save(){
