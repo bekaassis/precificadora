@@ -1,0 +1,742 @@
+<meta charset="utf-8">
+<title>Precificadora R&amp;E Studio 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+  /* Paleta oficial R&E Studio: petróleo #10263A · fúcsia #D6336C · dourado #FFC93C · creme #FBF6EC */
+  :root{
+    --bg:#f1e8d5; --surface:#fbf6ec; --surface-2:#f2e8d2; --line:#e4d6b6;
+    --ink:#10263a; --muted:#67604f; --faint:#94876e;
+    --accent:#d6336c; --accent-ink:#ffffff; --accent-soft:#f6dae3;
+    --gold:#ffc93c; --gold-soft:#fbe4b6;
+    --good:#2e7d51; --good-soft:#dbe9d7;
+    --warn:#986812; --warn-soft:#f3e6c8;
+    --bad:#8e2733; --bad-soft:#f1dadc;
+    --shadow:0 1px 2px rgba(16,38,58,.06),0 10px 26px -14px rgba(16,38,58,.24);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#0c1a27; --surface:#14293b; --surface-2:#1d3547; --line:#2c4256;
+      --ink:#f7f1e4; --muted:#a4b2be; --faint:#6f818f;
+      --accent:#ec5c8a; --accent-ink:#20111a; --accent-soft:#3a2331;
+      --gold:#ffce55; --gold-soft:#3a3320;
+      --good:#63c98c; --good-soft:#1b3128;
+      --warn:#e3b45e; --warn-soft:#33291a;
+      --bad:#e98a88; --bad-soft:#3a2224;
+      --shadow:0 1px 2px rgba(0,0,0,.45),0 12px 32px -14px rgba(0,0,0,.7);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0c1a27; --surface:#14293b; --surface-2:#1d3547; --line:#2c4256;
+    --ink:#f7f1e4; --muted:#a4b2be; --faint:#6f818f;
+    --accent:#ec5c8a; --accent-ink:#20111a; --accent-soft:#3a2331;
+    --gold:#ffce55; --gold-soft:#3a3320;
+    --good:#63c98c; --good-soft:#1b3128;
+    --warn:#e3b45e; --warn-soft:#33291a;
+    --bad:#e98a88; --bad-soft:#3a2224;
+    --shadow:0 1px 2px rgba(0,0,0,.45),0 12px 32px -14px rgba(0,0,0,.7);
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-size:15px;line-height:1.5;
+  }
+  h1,h2,h3{font-family:"Fraunces","Iowan Old Style",Georgia,serif;font-weight:500;
+    text-wrap:balance;margin:0;letter-spacing:-.01em}
+  .wrap{max-width:1120px;margin:0 auto;padding:28px 20px 72px}
+
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;
+    flex-wrap:wrap;margin-bottom:26px}
+  .brand{display:flex;flex-direction:column;gap:10px}
+  .lockup{display:flex;align-items:center;gap:13px}
+  .lockup .marksvg{width:46px;height:auto;flex:none;display:block}
+  .lockup .words{display:flex;flex-direction:column;line-height:1}
+  .lockup .re{font-family:"Fraunces","Iowan Old Style",Georgia,serif;font-weight:600;
+    font-size:27px;color:var(--ink);font-optical-sizing:auto;letter-spacing:.01em}
+  .lockup .re .amp{color:var(--accent);font-style:italic;padding:0 .04em}
+  .lockup .st{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:10.5px;
+    letter-spacing:.34em;text-transform:uppercase;color:var(--ink);margin-top:5px}
+  .brand h1{font-size:29px;font-optical-sizing:auto;margin:0 0 4px}
+  .brand .tag{margin:0;color:var(--muted);font-size:13.5px;max-width:48ch}
+
+  .btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surface);
+    color:var(--ink);border-radius:9px;padding:8px 13px;font-size:13px;
+    display:inline-flex;align-items:center;gap:7px;transition:border-color .15s,background .15s}
+  .btn:hover{border-color:var(--accent)}
+  .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .grid{display:grid;grid-template-columns:1fr;gap:18px}
+  @media(min-width:880px){.grid{grid-template-columns:1fr 1.05fr}}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow)}
+  .card .hd{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;
+    align-items:center;justify-content:space-between;gap:10px}
+  .card .hd h2{font-size:15px;font-weight:600;font-family:"Space Grotesk",sans-serif;
+    letter-spacing:.02em;text-transform:uppercase}
+  .card .bd{padding:16px 18px}
+
+  .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);
+    font-weight:600;margin:2px 0 10px}
+
+  .field{margin-bottom:12px}
+  .field:last-child{margin-bottom:0}
+  .field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:500}
+  .field .in{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;
+    background:var(--surface-2);overflow:hidden;transition:border-color .15s,box-shadow .15s}
+  .field .in:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .field .in .pfx{padding:0 0 0 11px;color:var(--faint);font-size:13px;font-family:"Space Grotesk",sans-serif}
+  .field input,.field select{font:inherit;border:0;background:transparent;color:var(--ink);
+    padding:9px 11px;width:100%;outline:none}
+  .field input[type=number]{font-family:"Space Grotesk",sans-serif;font-size:14px}
+  .field .sfx{padding:0 11px 0 0;color:var(--faint);font-size:12px;white-space:nowrap}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  @media(max-width:520px){.row3{grid-template-columns:1fr 1fr}}
+
+  /* price hero */
+  .hero{background:linear-gradient(180deg,var(--accent-soft),transparent);
+    border:1px solid var(--line);border-radius:var(--radius);padding:20px 20px 18px;margin-bottom:16px}
+  .hero .lab{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  .hero .price{font-family:"Fraunces",serif;font-size:52px;line-height:1;font-weight:500;
+    font-optical-sizing:auto;margin:6px 0 2px;letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums}
+  .hero .sub{color:var(--muted);font-size:13px}
+  .hero.err .price{font-size:24px;color:var(--bad);line-height:1.2}
+
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:11px;overflow:hidden;margin-bottom:16px}
+  .stat{background:var(--surface);padding:11px 13px}
+  .stat .k{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.08em}
+  .stat .v{font-family:"Space Grotesk",sans-serif;font-size:17px;margin-top:3px;font-weight:500;
+    font-variant-numeric:tabular-nums}
+  @media(max-width:520px){.stats{grid-template-columns:1fr 1fr}}
+
+  .breakdown{width:100%;border-collapse:collapse;font-size:13.5px}
+  .breakdown td{padding:6px 0;border-bottom:1px dotted var(--line)}
+  .breakdown td:last-child{text-align:right;font-family:"Space Grotesk",sans-serif;
+    font-variant-numeric:tabular-nums}
+  .breakdown tr.sum td{border-bottom:2px solid var(--line);font-weight:600}
+  .breakdown tr.sum td,.breakdown tr.grand td{padding-top:8px}
+  .breakdown tr.grand td{font-weight:600;color:var(--accent);border-bottom:none}
+  .breakdown td .mut{color:var(--faint);font-size:12px}
+
+  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table.data{width:100%;border-collapse:collapse;font-size:13px;min-width:440px}
+  table.data th,table.data td{padding:9px 12px;text-align:right;white-space:nowrap}
+  table.data th{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);
+    font-weight:600;border-bottom:1px solid var(--line)}
+  table.data th:first-child,table.data td:first-child{text-align:left}
+  table.data td{border-bottom:1px solid var(--line);font-family:"Space Grotesk",sans-serif;
+    font-variant-numeric:tabular-nums}
+  table.data td:first-child{font-family:"Space Grotesk",sans-serif}
+  table.data tr:last-child td{border-bottom:none}
+  table.data tr.on td:first-child::before{content:"●";color:var(--accent);margin-right:7px;font-size:10px}
+  table.data tr.on td{background:var(--accent-soft)}
+
+  .pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;
+    font-family:"Space Grotesk",sans-serif;letter-spacing:.02em}
+  .pill.ok{background:var(--good-soft);color:var(--good)}
+  .pill.low{background:var(--warn-soft);color:var(--warn)}
+  .pill.bad{background:var(--bad-soft);color:var(--bad)}
+
+  details.params{margin-top:18px;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  details.params>summary{padding:14px 18px;cursor:pointer;font-weight:600;font-size:14px;
+    display:flex;align-items:center;justify-content:space-between;list-style:none}
+  details.params>summary::-webkit-details-marker{display:none}
+  details.params>summary .chev{transition:transform .2s;color:var(--muted)}
+  details.params[open]>summary .chev{transform:rotate(90deg)}
+  details.params>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .params .bd{padding:4px 18px 20px;border-top:1px solid var(--line)}
+  .pgroup{margin-top:18px}
+  .pgroup>h3{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink);
+    font-family:"Space Grotesk",sans-serif;font-weight:600;margin-bottom:10px;
+    display:flex;align-items:center;gap:8px}
+  .pgroup>h3::before{content:"";width:14px;height:3px;border-radius:2px;background:var(--gold)}
+
+  .chan-edit{display:grid;grid-template-columns:1.4fr .8fr .8fr .8fr;gap:8px;align-items:center;
+    margin-bottom:7px}
+  .chan-edit .cn{font-size:13px}
+  .chan-edit input{font:inherit;font-family:"Space Grotesk",sans-serif;font-size:12.5px;
+    border:1px solid var(--line);background:var(--surface-2);border-radius:7px;padding:6px 8px;
+    width:100%;color:var(--ink);outline:none}
+  .chan-edit input:focus{border-color:var(--accent)}
+  .chan-head{display:grid;grid-template-columns:1.4fr .8fr .8fr .8fr;gap:8px;
+    font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);
+    font-weight:600;margin-bottom:6px}
+  @media(max-width:520px){
+    .chan-edit,.chan-head{grid-template-columns:1fr .7fr .7fr .7fr}
+    .chan-edit .cn{grid-column:1/-1}
+  }
+
+  .mat-edit{display:grid;grid-template-columns:1fr .6fr;gap:8px;margin-bottom:7px}
+  .mat-edit input{font:inherit;border:1px solid var(--line);background:var(--surface-2);
+    border-radius:7px;padding:6px 9px;color:var(--ink);outline:none;font-size:13px}
+  .mat-edit input:last-child{font-family:"Space Grotesk",sans-serif}
+  .mat-edit input:focus{border-color:var(--accent)}
+
+  .foot{margin-top:22px;color:var(--faint);font-size:12px;line-height:1.6}
+  .foot code{background:var(--surface-2);padding:1px 5px;border-radius:4px;font-size:11.5px}
+  .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+  .note{font-size:12px;color:var(--muted);margin:9px 0 0}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="lockup">
+        <svg class="marksvg" viewBox="0 0 104 72" role="img" aria-label="R&amp;E Studio 3D">
+          <rect x="17" y="2"  width="74" height="18" rx="9" fill="var(--ink)"></rect>
+          <rect x="4"  y="27" width="97" height="18" rx="9" fill="var(--accent)"></rect>
+          <rect x="70" y="31" width="24" height="10" rx="5" fill="var(--bg)"></rect>
+          <rect x="0"  y="52" width="82" height="18" rx="9" fill="var(--gold)"></rect>
+        </svg>
+        <div class="words">
+          <span class="re">R<span class="amp">&amp;</span>E</span>
+          <span class="st">Studio&nbsp;3D</span>
+        </div>
+      </div>
+      <div>
+        <h1>Precificadora</h1>
+        <p class="tag">Custo real, margem protegida e comparação entre canais de venda para cada peça impressa em 3D.</p>
+      </div>
+    </div>
+    <button class="btn" id="theme" type="button" aria-label="Alternar tema">
+      <span id="themeicon">◐</span> <span id="themelabel">Tema</span>
+    </button>
+  </header>
+
+  <div class="grid">
+    <!-- ENTRADAS -->
+    <section class="card" aria-labelledby="h-in">
+      <div class="hd"><h2 id="h-in">A peça</h2></div>
+      <div class="bd">
+        <div class="field">
+          <label for="nome">Nome do produto</label>
+          <div class="in"><input type="text" id="nome" value="Chaveiro personalizado" autocomplete="off"></div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="material">Material</label>
+            <div class="in"><select id="material"></select></div>
+          </div>
+          <div class="field">
+            <label for="peso">Peso da peça</label>
+            <div class="in"><input type="number" id="peso" value="50" min="0" step="1"><span class="sfx">g</span></div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="tempo">Tempo de impressão</label>
+            <div class="in"><input type="number" id="tempo" value="2.5" min="0" step="0.1"><span class="sfx">h</span></div>
+          </div>
+          <div class="field">
+            <label for="qtd">Quantidade</label>
+            <div class="in"><input type="number" id="qtd" value="1" min="1" step="1"><span class="sfx">un</span></div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="embalagem">Embalagem</label>
+            <div class="in"><span class="pfx">R$</span><input type="number" id="embalagem" value="2" min="0" step="0.5"></div>
+          </div>
+          <div class="field">
+            <label for="acabamento">Acabamento / insumos</label>
+            <div class="in"><span class="pfx">R$</span><input type="number" id="acabamento" value="1" min="0" step="0.5"></div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="maodeobra">Mão de obra</label>
+            <div class="in"><span class="pfx">R$</span><input type="number" id="maodeobra" value="3" min="0" step="0.5"></div>
+          </div>
+          <div class="field">
+            <label for="outros">Outros custos</label>
+            <div class="in"><span class="pfx">R$</span><input type="number" id="outros" value="0" min="0" step="0.5"></div>
+          </div>
+        </div>
+
+        <div class="eyebrow" style="margin-top:18px">Venda</div>
+        <div class="row2">
+          <div class="field">
+            <label for="canal">Canal de venda</label>
+            <div class="in"><select id="canal"></select></div>
+          </div>
+          <div class="field">
+            <label for="margem">Margem desejada</label>
+            <div class="in"><input type="number" id="margem" value="40" min="0" max="95" step="1"><span class="sfx">% do preço</span></div>
+          </div>
+        </div>
+        <p class="note" id="channote"></p>
+      </div>
+    </section>
+
+    <!-- RESULTADO -->
+    <section aria-labelledby="h-out">
+      <div class="hero" id="hero">
+        <span class="lab">Preço sugerido · por unidade</span>
+        <div class="price" id="price">—</div>
+        <div class="sub" id="pricesub"></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="k">Custo unitário</div><div class="v" id="s-cost">—</div></div>
+        <div class="stat"><div class="k">Lucro / unidade</div><div class="v" id="s-profit">—</div></div>
+        <div class="stat"><div class="k">Margem real</div><div class="v" id="s-margin">—</div></div>
+        <div class="stat"><div class="k">Preço total</div><div class="v" id="s-total">—</div></div>
+        <div class="stat"><div class="k">Lucro total</div><div class="v" id="s-ptotal">—</div></div>
+        <div class="stat"><div class="k">Markup s/ custo</div><div class="v" id="s-markup">—</div></div>
+      </div>
+
+      <div class="card" aria-labelledby="h-bd">
+        <div class="hd"><h2 id="h-bd">Composição do custo</h2></div>
+        <div class="bd">
+          <table class="breakdown">
+            <tbody id="bd-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- CANAIS -->
+  <section class="card" style="margin-top:18px" aria-labelledby="h-ch">
+    <div class="hd"><h2 id="h-ch">Preço por canal</h2><span class="note" style="margin:0">com a margem desejada atual</span></div>
+    <div class="bd tablewrap">
+      <table class="data" id="chan-table">
+        <thead><tr><th>Canal</th><th>Preço/un</th><th>Comissão+taxa</th><th>Lucro/un</th><th>Margem real</th><th>Situação</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ATACADO -->
+  <section class="card" style="margin-top:18px" aria-labelledby="h-at">
+    <div class="hd"><h2 id="h-at">Faixas de quantidade</h2><span class="note" style="margin:0" id="at-chan"></span></div>
+    <div class="bd tablewrap">
+      <table class="data" id="tier-table">
+        <thead><tr><th>Faixa</th><th>Qtd mín.</th><th>Margem alvo</th><th>Preço/un</th><th>Lucro/un</th><th>Margem real</th><th>Situação</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PARAMETROS -->
+  <details class="params" id="params">
+    <summary>Parâmetros e custos fixos <span class="chev">▸</span></summary>
+    <div class="bd">
+      <div class="pgroup">
+        <h3>Materiais (R$/kg)</h3>
+        <div id="mat-list"></div>
+        <button class="btn" type="button" id="add-mat">+ material</button>
+      </div>
+
+      <div class="pgroup">
+        <h3>Energia e máquina</h3>
+        <div class="row3">
+          <div class="field"><label for="p-kwh">Energia (R$/kWh)</label><div class="in"><span class="pfx">R$</span><input type="number" id="p-kwh" step="0.05"></div></div>
+          <div class="field"><label for="p-kw">Consumo impressora (kW)</label><div class="in"><input type="number" id="p-kw" step="0.01"></div></div>
+          <div class="field"><label for="p-maq">Depreciação (R$/h)</label><div class="in"><span class="pfx">R$</span><input type="number" id="p-maq" step="0.1"></div></div>
+        </div>
+      </div>
+
+      <div class="pgroup">
+        <h3>Custos fixos mensais (rateados por hora)</h3>
+        <div class="row3">
+          <div class="field"><label for="p-aluguel">Aluguel / espaço</label><div class="in"><span class="pfx">R$</span><input type="number" id="p-aluguel" step="10"></div></div>
+          <div class="field"><label for="p-internet">Internet / água / luz base</label><div class="in"><span class="pfx">R$</span><input type="number" id="p-internet" step="10"></div></div>
+          <div class="field"><label for="p-prolabore">Pró-labore</label><div class="in"><span class="pfx">R$</span><input type="number" id="p-prolabore" step="50"></div></div>
+          <div class="field"><label for="p-das">MEI — DAS mensal</label><div class="in"><span class="pfx">R$</span><input type="number" id="p-das" step="1"></div></div>
+          <div class="field"><label for="p-assinaturas">Assinaturas / outros</label><div class="in"><span class="pfx">R$</span><input type="number" id="p-assinaturas" step="10"></div></div>
+          <div class="field"><label for="p-horas">Horas produtivas / mês</label><div class="in"><input type="number" id="p-horas" step="5"><span class="sfx">h</span></div></div>
+        </div>
+        <p class="note" id="fixnote"></p>
+      </div>
+
+      <div class="pgroup">
+        <h3>Produção, impostos e margem</h3>
+        <div class="row3">
+          <div class="field"><label for="p-perdas">Perdas / falhas</label><div class="in"><input type="number" id="p-perdas" step="1"><span class="sfx">%</span></div></div>
+          <div class="field"><label for="p-imposto">Imposto sobre a venda</label><div class="in"><input type="number" id="p-imposto" step="0.5"><span class="sfx">%</span></div></div>
+          <div class="field"><label for="p-margemmin">Margem mínima aceitável</label><div class="in"><input type="number" id="p-margemmin" step="1"><span class="sfx">%</span></div></div>
+        </div>
+        <p class="note">MEI: deixe o imposto em 0% e lance o DAS acima. Simples Nacional: ~4% (comércio) a ~6% (serviço) — confirme com seu contador.</p>
+      </div>
+
+      <div class="pgroup">
+        <h3>Canais de venda</h3>
+        <div class="chan-head"><span>Canal</span><span>Comissão %</span><span>Taxa fixa R$</span><span>Frete R$</span></div>
+        <div id="chan-list"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="button" id="reset">Restaurar padrões</button>
+        <span class="note" id="saved" style="margin:0"></span>
+      </div>
+    </div>
+  </details>
+
+  <p class="foot">
+    <strong>Como o preço é calculado.</strong>
+    Custo unitário = (filamento + energia + depreciação + rateio de custo fixo + embalagem + acabamento + mão de obra + outros) × (1 + perdas).
+    Preço = (custo unitário + taxa fixa do canal + frete) ÷ (1 − margem − comissão do canal − imposto).
+    Lucro/un = preço × (1 − comissão − imposto) − taxa fixa − frete − custo unitário.
+    <br>Margem aqui é sobre o <em>preço</em>, não markup sobre o custo. Tudo fica salvo só neste navegador. Espelha a planilha <code>RE_Studio_3D_Sistema_Precificacao.xlsx</code>.
+  </p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var LS="re_studio3d_precificacao_v1";
+
+  var DEFAULTS={
+    materiais:[
+      {nome:"PLA",preco:90},{nome:"PETG",preco:110},{nome:"ABS",preco:105},
+      {nome:"TPU (flexível)",preco:160},{nome:"Resina padrão",preco:350},
+      {nome:"PLA Silk / Especial",preco:130}
+    ],
+    kwh:1.10, kw:0.20, maq:1.50,
+    aluguel:0, internet:50, prolabore:0, das:76, assinaturas:0, horas:80,
+    perdas:5, imposto:0, margemMin:20,
+    canais:[
+      {nome:"Direta (WhatsApp/Instagram)",com:0,fixa:0,frete:0},
+      {nome:"Feira / presencial",com:0,fixa:0,frete:0},
+      {nome:"Shopee",com:14,fixa:4,frete:0},
+      {nome:"Mercado Livre Clássico",com:12,fixa:0,frete:0},
+      {nome:"Mercado Livre Premium",com:17,fixa:0,frete:0},
+      {nome:"Elo7",com:12,fixa:0,frete:0},
+      {nome:"Site próprio (cartão)",com:5,fixa:0.60,frete:0}
+    ],
+    faixas:[
+      {nome:"Varejo",qtd:1,margem:40},
+      {nome:"Kit (3+)",qtd:3,margem:35},
+      {nome:"Atacado (10+)",qtd:10,margem:28},
+      {nome:"Revenda (25+)",qtd:25,margem:22}
+    ],
+    entradas:{nome:"Chaveiro personalizado",materialIdx:0,peso:50,tempo:2.5,qtd:1,
+      embalagem:2,acabamento:1,maodeobra:3,outros:0,canalIdx:0,margem:40}
+  };
+
+  var P=load();
+
+  function load(){
+    try{
+      var raw=localStorage.getItem(LS);
+      if(!raw) return clone(DEFAULTS);
+      var s=JSON.parse(raw);
+      var d=clone(DEFAULTS);
+      return Object.assign(d,s,{entradas:Object.assign(d.entradas,s.entradas||{})});
+    }catch(e){ return clone(DEFAULTS); }
+  }
+  function save(){
+    try{ localStorage.setItem(LS,JSON.stringify(P)); flashSaved(); }catch(e){}
+  }
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+  var BRL=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
+  var NUM=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2});
+  function pct(x){ return NUM.format(x*100)+"%"; }
+  function $(id){ return document.getElementById(id); }
+
+  /* ---------- núcleo de cálculo ---------- */
+  function fixedPerHour(){
+    var tot=n(P.aluguel)+n(P.internet)+n(P.prolabore)+n(P.das)+n(P.assinaturas);
+    var h=n(P.horas);
+    return h>0? tot/h : 0;
+  }
+  function n(v){ v=parseFloat(v); return isFinite(v)?v:0; }
+
+  function unitCost(e){
+    var matPreco = (P.materiais[e.materialIdx]||P.materiais[0]||{preco:0}).preco;
+    var filamento = n(e.peso)/1000 * n(matPreco);
+    var energia   = n(e.tempo) * n(P.kwh) * n(P.kw);
+    var deprec    = n(e.tempo) * n(P.maq);
+    var fixo      = n(e.tempo) * fixedPerHour();
+    var diretos   = n(e.embalagem)+n(e.acabamento)+n(e.maodeobra)+n(e.outros);
+    var subtotal  = filamento+energia+deprec+fixo+diretos;
+    var perdas    = subtotal * (n(P.perdas)/100);
+    return {filamento:filamento,energia:energia,deprec:deprec,fixo:fixo,diretos:diretos,
+      subtotal:subtotal,perdas:perdas,total:subtotal+perdas};
+  }
+
+  function priceFor(cost, canal, margemFrac){
+    var com=n(canal.com)/100, imp=n(P.imposto)/100;
+    var divisor = 1 - margemFrac - com - imp;
+    if(divisor<=0) return {ok:false,divisor:divisor};
+    var price = (cost + n(canal.fixa) + n(canal.frete)) / divisor;
+    var netRev = price*(1-com-imp) - n(canal.fixa) - n(canal.frete);
+    var profit = netRev - cost;
+    return {ok:true, price:price, profit:profit, margin: price>0?profit/price:0,
+      markup: cost>0? price/cost-1 : 0, chanCut: price*(com+imp)+n(canal.fixa)+n(canal.frete)};
+  }
+
+  function status(marginFrac){
+    var mn=n(P.margemMin)/100;
+    if(marginFrac>=mn) return {cls:"ok",txt:"OK"};
+    if(marginFrac>=mn*0.6) return {cls:"low",txt:"abaixo do mínimo"};
+    return {cls:"bad",txt:"prejuízo de margem"};
+  }
+
+  /* ---------- entradas ---------- */
+  function readInputs(){
+    var e=P.entradas;
+    e.nome=$("nome").value;
+    e.materialIdx=parseInt($("material").value,10)||0;
+    e.peso=n($("peso").value); e.tempo=n($("tempo").value); e.qtd=Math.max(1,n($("qtd").value)||1);
+    e.embalagem=n($("embalagem").value); e.acabamento=n($("acabamento").value);
+    e.maodeobra=n($("maodeobra").value); e.outros=n($("outros").value);
+    e.canalIdx=parseInt($("canal").value,10)||0;
+    e.margem=n($("margem").value);
+  }
+
+  function fillInputs(){
+    var e=P.entradas;
+    $("nome").value=e.nome;
+    $("peso").value=e.peso; $("tempo").value=e.tempo; $("qtd").value=e.qtd;
+    $("embalagem").value=e.embalagem; $("acabamento").value=e.acabamento;
+    $("maodeobra").value=e.maodeobra; $("outros").value=e.outros;
+    $("margem").value=e.margem;
+    rebuildSelects();
+  }
+
+  function rebuildSelects(){
+    var m=$("material"); m.innerHTML="";
+    P.materiais.forEach(function(x,i){
+      var o=document.createElement("option"); o.value=i; o.textContent=x.nome; m.appendChild(o);
+    });
+    m.value=Math.min(P.entradas.materialIdx,P.materiais.length-1);
+    var c=$("canal"); c.innerHTML="";
+    P.canais.forEach(function(x,i){
+      var o=document.createElement("option"); o.value=i; o.textContent=x.nome; c.appendChild(o);
+    });
+    c.value=Math.min(P.entradas.canalIdx,P.canais.length-1);
+  }
+
+  /* ---------- parâmetros UI ---------- */
+  var PFIELDS=[["p-kwh","kwh"],["p-kw","kw"],["p-maq","maq"],["p-aluguel","aluguel"],
+    ["p-internet","internet"],["p-prolabore","prolabore"],["p-das","das"],
+    ["p-assinaturas","assinaturas"],["p-horas","horas"],["p-perdas","perdas"],
+    ["p-imposto","imposto"],["p-margemmin","margemMin"]];
+
+  function fillParams(){
+    PFIELDS.forEach(function(f){ $(f[0]).value=P[f[1]]; });
+    renderMatList(); renderChanList();
+  }
+
+  function renderMatList(){
+    var box=$("mat-list"); box.innerHTML="";
+    P.materiais.forEach(function(mat,i){
+      var row=document.createElement("div"); row.className="mat-edit";
+      var a=document.createElement("input"); a.type="text"; a.value=mat.nome; a.setAttribute("aria-label","Nome do material");
+      var b=document.createElement("input"); b.type="number"; b.step="1"; b.value=mat.preco; b.setAttribute("aria-label","Preço R$/kg");
+      a.addEventListener("input",function(){ P.materiais[i].nome=a.value; rebuildSelects(); render(); save(); });
+      b.addEventListener("input",function(){ P.materiais[i].preco=n(b.value); render(); save(); });
+      row.appendChild(a); row.appendChild(b); box.appendChild(row);
+    });
+  }
+
+  function renderChanList(){
+    var box=$("chan-list"); box.innerHTML="";
+    P.canais.forEach(function(c,i){
+      var row=document.createElement("div"); row.className="chan-edit";
+      var name=document.createElement("span"); name.className="cn"; name.textContent=c.nome;
+      var com=document.createElement("input"); com.type="number"; com.step="0.5"; com.value=c.com; com.setAttribute("aria-label","Comissão %");
+      var fixa=document.createElement("input"); fixa.type="number"; fixa.step="0.1"; fixa.value=c.fixa; fixa.setAttribute("aria-label","Taxa fixa R$");
+      var fre=document.createElement("input"); fre.type="number"; fre.step="0.5"; fre.value=c.frete; fre.setAttribute("aria-label","Frete R$");
+      com.addEventListener("input",function(){ P.canais[i].com=n(com.value); render(); save(); });
+      fixa.addEventListener("input",function(){ P.canais[i].fixa=n(fixa.value); render(); save(); });
+      fre.addEventListener("input",function(){ P.canais[i].frete=n(fre.value); render(); save(); });
+      row.appendChild(name); row.appendChild(com); row.appendChild(fixa); row.appendChild(fre);
+      box.appendChild(row);
+    });
+  }
+
+  /* ---------- render ---------- */
+  function render(){
+    var e=P.entradas;
+    var canal=P.canais[e.canalIdx]||P.canais[0];
+    var c=unitCost(e);
+    var margemFrac=e.margem/100;
+    var r=priceFor(c.total, canal, margemFrac);
+
+    var hero=$("hero");
+    if(!r.ok){
+      hero.classList.add("err");
+      $("price").textContent="Margem + comissão + imposto ≥ 100%";
+      $("pricesub").textContent="Reduza a margem desejada ou troque de canal.";
+      setStats(c.total,null);
+    }else{
+      hero.classList.remove("err");
+      $("price").textContent=BRL.format(r.price);
+      var st=status(r.margin);
+      $("pricesub").innerHTML= canal.nome+" · margem real "+pct(r.margin)+
+        "  <span class='pill "+st.cls+"'>"+st.txt+"</span>";
+      setStats(c.total,r);
+    }
+
+    renderBreakdown(c,canal,r,e);
+    renderChannels(c.total);
+    renderTiers(c.total,canal);
+    updateNotes(canal);
+  }
+
+  function setStats(cost,r){
+    $("s-cost").textContent=BRL.format(cost);
+    $("s-profit").textContent = r? BRL.format(r.profit) : "—";
+    $("s-margin").textContent = r? pct(r.margin) : "—";
+    $("s-total").textContent  = r? BRL.format(r.price*P.entradas.qtd) : "—";
+    $("s-ptotal").textContent = r? BRL.format(r.profit*P.entradas.qtd) : "—";
+    $("s-markup").textContent = r? pct(r.markup) : "—";
+    var mEl=$("s-margin");
+    if(r){ var st=status(r.margin); mEl.style.color = st.cls==="ok"?"var(--good)":st.cls==="low"?"var(--warn)":"var(--bad)"; }
+    else mEl.style.color="";
+  }
+
+  function tr(label,val,mut){
+    return "<tr><td>"+label+(mut?" <span class='mut'>"+mut+"</span>":"")+"</td><td>"+val+"</td></tr>";
+  }
+  function renderBreakdown(c,canal,r,e){
+    var mat=P.materiais[e.materialIdx]||{nome:"—",preco:0};
+    var h="";
+    h+=tr("Filamento", BRL.format(c.filamento), e.peso+" g · "+mat.nome);
+    h+=tr("Energia", BRL.format(c.energia), e.tempo+" h");
+    h+=tr("Depreciação da máquina", BRL.format(c.deprec), e.tempo+" h");
+    h+=tr("Rateio de custo fixo", BRL.format(c.fixo), BRL.format(fixedPerHour())+"/h");
+    h+=tr("Embalagem, acabamento, mão de obra, outros", BRL.format(c.diretos), null);
+    h+="<tr class='sum'><td>Subtotal de produção</td><td>"+BRL.format(c.subtotal)+"</td></tr>";
+    h+=tr("Perdas / falhas", BRL.format(c.perdas), pct(P.perdas/100));
+    h+="<tr class='grand'><td>Custo unitário total</td><td>"+BRL.format(c.total)+"</td></tr>";
+    if(r&&r.ok){
+      h+=tr("Comissão + taxa + imposto do canal", "− "+BRL.format(r.chanCut), canal.nome);
+      h+="<tr class='grand'><td>Lucro por unidade</td><td>"+BRL.format(r.profit)+"</td></tr>";
+    }
+    $("bd-body").innerHTML=h;
+  }
+
+  function renderChannels(cost){
+    var tb=$("chan-table").querySelector("tbody"); tb.innerHTML="";
+    var margemFrac=P.entradas.margem/100;
+    P.canais.forEach(function(canal,i){
+      var r=priceFor(cost,canal,margemFrac);
+      var row=document.createElement("tr");
+      if(i===P.entradas.canalIdx) row.className="on";
+      if(!r.ok){
+        row.innerHTML="<td>"+canal.nome+"</td><td colspan='5' style='text-align:left;color:var(--bad)'>margem + comissão + imposto ≥ 100%</td>";
+      }else{
+        var st=status(r.margin);
+        row.innerHTML="<td>"+canal.nome+"</td>"+
+          "<td>"+BRL.format(r.price)+"</td>"+
+          "<td>"+BRL.format(r.chanCut)+"</td>"+
+          "<td>"+BRL.format(r.profit)+"</td>"+
+          "<td>"+pct(r.margin)+"</td>"+
+          "<td><span class='pill "+st.cls+"'>"+st.txt+"</span></td>";
+      }
+      tb.appendChild(row);
+    });
+  }
+
+  function renderTiers(cost,canal){
+    var tb=$("tier-table").querySelector("tbody"); tb.innerHTML="";
+    $("at-chan").textContent="no canal: "+canal.nome;
+    P.faixas.forEach(function(f){
+      var r=priceFor(cost,canal,f.margem/100);
+      var row=document.createElement("tr");
+      if(!r.ok){
+        row.innerHTML="<td>"+f.nome+"</td><td>"+f.qtd+"</td><td>"+f.margem+"%</td>"+
+          "<td colspan='4' style='text-align:left;color:var(--bad)'>margem alvo inviável neste canal</td>";
+      }else{
+        var st=status(r.margin);
+        row.innerHTML="<td>"+f.nome+"</td><td>"+f.qtd+"</td><td>"+f.margem+"%</td>"+
+          "<td>"+BRL.format(r.price)+"</td>"+
+          "<td>"+BRL.format(r.profit)+"</td>"+
+          "<td>"+pct(r.margin)+"</td>"+
+          "<td><span class='pill "+st.cls+"'>"+st.txt+"</span></td>";
+      }
+      tb.appendChild(row);
+    });
+  }
+
+  function updateNotes(canal){
+    var bits=[];
+    if(canal.com) bits.push("comissão "+NUM.format(canal.com)+"%");
+    if(canal.fixa) bits.push("taxa fixa "+BRL.format(canal.fixa));
+    if(canal.frete) bits.push("frete "+BRL.format(canal.frete));
+    if(P.imposto) bits.push("imposto "+NUM.format(P.imposto)+"%");
+    $("channote").textContent = bits.length? "Este canal desconta: "+bits.join(" · ") : "Venda sem comissão, taxa ou imposto.";
+    var fph=fixedPerHour();
+    var tot=n(P.aluguel)+n(P.internet)+n(P.prolabore)+n(P.das)+n(P.assinaturas);
+    $("fixnote").textContent="Total fixo "+BRL.format(tot)+" / mês ÷ "+NUM.format(P.horas)+
+      " h = "+BRL.format(fph)+" por hora de impressão.";
+  }
+
+  var savedT;
+  function flashSaved(){
+    var el=$("saved"); if(!el) return;
+    el.textContent="✓ salvo neste navegador";
+    clearTimeout(savedT); savedT=setTimeout(function(){ el.textContent=""; },1600);
+  }
+
+  /* ---------- eventos ---------- */
+  ["nome","peso","tempo","qtd","embalagem","acabamento","maodeobra","outros","margem","material","canal"]
+    .forEach(function(id){
+      $(id).addEventListener("input",function(){ readInputs(); render(); save(); });
+    });
+
+  PFIELDS.forEach(function(f){
+    $(f[0]).addEventListener("input",function(){ P[f[1]]=n($(f[0]).value); render(); save(); });
+  });
+
+  $("add-mat").addEventListener("click",function(){
+    P.materiais.push({nome:"Novo material",preco:100});
+    renderMatList(); rebuildSelects(); render(); save();
+  });
+
+  $("reset").addEventListener("click",function(){
+    if(!confirm("Restaurar todos os parâmetros e entradas para os valores padrão?")) return;
+    P=clone(DEFAULTS);
+    try{ localStorage.removeItem(LS); }catch(e){}
+    fillInputs(); fillParams(); readInputs(); render();
+  });
+
+  /* tema */
+  var tRoot=document.documentElement;
+  function sysDark(){ return window.matchMedia && window.matchMedia("(prefers-color-scheme:dark)").matches; }
+  var themeState=(function(){ try{ return localStorage.getItem(LS+"_theme")||"system"; }catch(e){ return "system"; } })();
+  function applyTheme(){
+    if(themeState==="system") tRoot.removeAttribute("data-theme");
+    else tRoot.setAttribute("data-theme",themeState);
+    var dark = themeState==="dark" || (themeState==="system" && sysDark());
+    $("themeicon").textContent = dark? "☾" : "☀";
+    $("themelabel").textContent = themeState==="system"? "Auto" : (themeState==="dark"?"Escuro":"Claro");
+  }
+  $("theme").addEventListener("click",function(){
+    themeState = themeState==="system" ? "light" : themeState==="light" ? "dark" : "system";
+    try{ localStorage.setItem(LS+"_theme",themeState); }catch(e){}
+    applyTheme();
+  });
+  if(window.matchMedia){
+    var mq=window.matchMedia("(prefers-color-scheme:dark)");
+    (mq.addEventListener?mq.addEventListener.bind(mq,"change"):mq.addListener.bind(mq))(applyTheme);
+  }
+
+  /* restaura estado do <details> */
+  try{
+    if(localStorage.getItem(LS+"_params")==="1") $("params").open=true;
+  }catch(e){}
+  $("params").addEventListener("toggle",function(){
+    try{ localStorage.setItem(LS+"_params",$("params").open?"1":"0"); }catch(e){}
+  });
+
+  /* init */
+  fillInputs(); fillParams(); readInputs(); applyTheme(); render();
+})();
+</script>
