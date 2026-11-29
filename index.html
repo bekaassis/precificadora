@@ -213,6 +213,47 @@
   .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
   .quote table.data td:first-child{white-space:normal;min-width:150px;overflow-wrap:anywhere}
   .quote table.data .sub{color:var(--muted);font-size:11.5px}
+  .btn[hidden],.pill[hidden]{display:none}
+  details.params>summary .pill{margin-left:10px}
+  details.params>summary .chev{margin-left:auto}
+
+  /* PDF do cliente: sempre claro, independente do tema da tela */
+  #print-area{display:none}
+  @media print{
+    @page{size:A4;margin:0}
+    html,body.printing-quote{background:#fff !important;margin:0;padding:0}
+    body.printing-quote .wrap{display:none}
+    body.printing-quote #print-area{display:block;--ink:#10263a;--accent:#d6336c;--gold:#ffc93c;
+      --bg:#fff;color:#10263a;font-size:11pt;line-height:1.45;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #print-area table{color:#10263a;font-size:11pt;line-height:1.45} /* sem doctype, tabelas não herdam */
+    #print-area .page{width:100%;border-collapse:collapse}
+    #print-area .page>thead td,#print-area .page>tfoot td{height:15mm;padding:0}
+    #print-area .page>tbody>tr>td{padding:0 16mm}
+    #print-area .head{display:flex;justify-content:space-between;align-items:center;gap:20px;
+      border-bottom:2px solid #10263a;padding-bottom:14px}
+    #print-area .marksvg{width:56px}
+    #print-area .doc{text-align:right}
+    #print-area .doc h2{font-size:22pt;font-weight:600}
+    #print-area .soft{color:#5d6672;font-size:9.5pt}
+    #print-area .client{margin:20px 0}
+    #print-area .label{font-size:8.5pt;letter-spacing:.16em;text-transform:uppercase;color:#d6336c;font-weight:600}
+    #print-area .name{font-size:14pt;font-weight:600}
+    #print-area .client div,#print-area .obs div{overflow-wrap:anywhere;white-space:pre-wrap}
+    #print-area .items{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+    #print-area .items th{background:#fbf1da;font-size:8.5pt;letter-spacing:.08em;text-transform:uppercase}
+    #print-area .items th,#print-area .items td{padding:9px 8px;text-align:right;
+      border-bottom:1px solid #d9dde2;vertical-align:top}
+    #print-area .items th:first-child,#print-area .items td:first-child{text-align:left;overflow-wrap:anywhere}
+    #print-area .items td:not(:first-child){white-space:nowrap}
+    #print-area tr{break-inside:avoid}
+    #print-area .sum{display:flex;justify-content:flex-end;align-items:baseline;gap:22px;
+      margin-top:14px;break-inside:avoid}
+    #print-area .sum strong{font-family:"Fraunces",Georgia,serif;font-size:22pt;color:#d6336c}
+    #print-area .obs{margin-top:22px}
+    #print-area .slogan{margin-top:34px;text-align:center;font-family:"Fraunces",Georgia,serif;
+      font-style:italic;color:#5d6672;break-inside:avoid}
+  }
   @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -358,9 +399,10 @@
           <div class="field"><label for="comprador">Comprador (obrigatório)</label><div class="in"><input type="text" id="comprador" autocomplete="off" maxlength="120"></div></div>
           <div class="field"><label for="contato">Contato (telefone, e-mail ou @)</label><div class="in"><input type="text" id="contato" autocomplete="off" maxlength="120"></div></div>
         </div>
-        <div class="field"><label for="obs">Observações (prazo, cor, entrega, pagamento)</label><div class="in"><textarea id="obs" maxlength="1000"></textarea></div></div>
+        <div class="field"><label for="obs">Observações (aparecem no PDF do cliente: prazo, cor, entrega, pagamento)</label><div class="in"><textarea id="obs" maxlength="1000"></textarea></div></div>
         <div class="tools">
           <button class="btn primary" type="submit">Salvar orçamento</button>
+          <button class="btn" type="button" id="last-pdf" hidden>Gerar PDF para o cliente</button>
           <p class="msg" id="quote-msg" role="status"></p>
         </div>
       </form>
@@ -407,7 +449,7 @@
 
   <!-- PARAMETROS -->
   <details class="params" id="params">
-    <summary>Parâmetros e custos fixos <span class="chev">▸</span></summary>
+    <summary>Parâmetros e custos fixos <span class="pill low" id="params-flag" hidden>alterações não salvas</span> <span class="chev">▸</span></summary>
     <div class="bd">
       <div class="pgroup">
         <h3>Materiais (R$/kg)</h3>
@@ -454,9 +496,11 @@
       </div>
 
       <div class="actions">
-        <button class="btn" type="button" id="reset">Restaurar padrões</button>
-        <span class="note" id="saved" style="margin:0"></span>
+        <button class="btn primary" type="button" id="save-params">Salvar parâmetros e custos fixos</button>
+        <button class="btn" type="button" id="discard-params" hidden>Descartar alterações</button>
+        <button class="btn" type="button" id="reset">Restaurar valores de exemplo</button>
       </div>
+      <p class="note" id="saved" role="status"></p>
     </div>
   </details>
 
@@ -468,6 +512,8 @@
     <br>Margem aqui é sobre o <em>preço</em>, não markup sobre o custo. Tudo fica salvo só neste navegador. Espelha a planilha <code>RE_Studio_3D_Sistema_Precificacao.xlsx</code>.
   </p>
 </div>
+
+<div id="print-area"></div>
 
 <script>
 (function(){
@@ -512,8 +558,9 @@
       var s=JSON.parse(raw);
       var d=clone(DEFAULTS);
       var m=Object.assign(d,s,{entradas:Object.assign(d.entradas,s.entradas||{})});
-      // acrescenta canais/materiais padrão novos que ainda não estejam no estado salvo
-      ["canais","materiais"].forEach(function(k){
+      // acrescenta canais padrão novos que ainda não estejam no estado salvo
+      // (só canais: materiais podem ser renomeados e o nome antigo não deve voltar)
+      ["canais"].forEach(function(k){
         if(!Array.isArray(m[k])) m[k]=clone(DEFAULTS[k]);
         DEFAULTS[k].forEach(function(item){
           if(!m[k].some(function(x){ return x.nome===item.nome; })) m[k].push(clone(item));
@@ -522,8 +569,13 @@
       return m;
     }catch(e){ return clone(DEFAULTS); }
   }
+  // Salva automaticamente só os dados da peça; parâmetros dependem do botão "Salvar".
   function save(){
-    try{ localStorage.setItem(LS,JSON.stringify(P)); flashSaved(); }catch(e){}
+    try{
+      var s=JSON.parse(localStorage.getItem(LS))||{};
+      s.entradas=P.entradas;
+      localStorage.setItem(LS,JSON.stringify(s));
+    }catch(e){}
   }
   function clone(o){ return JSON.parse(JSON.stringify(o)); }
 
@@ -623,8 +675,8 @@
       var row=document.createElement("div"); row.className="mat-edit";
       var a=document.createElement("input"); a.type="text"; a.value=mat.nome; a.setAttribute("aria-label","Nome do material");
       var b=document.createElement("input"); b.type="number"; b.step="1"; b.value=mat.preco; b.setAttribute("aria-label","Preço R$/kg");
-      a.addEventListener("input",function(){ P.materiais[i].nome=a.value; rebuildSelects(); render(); save(); });
-      b.addEventListener("input",function(){ P.materiais[i].preco=n(b.value); render(); save(); });
+      a.addEventListener("input",function(){ P.materiais[i].nome=a.value; rebuildSelects(); render(); paramsChanged(); });
+      b.addEventListener("input",function(){ P.materiais[i].preco=n(b.value); render(); paramsChanged(); });
       row.appendChild(a); row.appendChild(b); box.appendChild(row);
     });
   }
@@ -637,9 +689,9 @@
       var com=document.createElement("input"); com.type="number"; com.step="0.5"; com.value=c.com; com.setAttribute("aria-label","Comissão %");
       var fixa=document.createElement("input"); fixa.type="number"; fixa.step="0.1"; fixa.value=c.fixa; fixa.setAttribute("aria-label","Taxa fixa R$");
       var fre=document.createElement("input"); fre.type="number"; fre.step="0.5"; fre.value=c.frete; fre.setAttribute("aria-label","Frete R$");
-      com.addEventListener("input",function(){ P.canais[i].com=n(com.value); render(); save(); });
-      fixa.addEventListener("input",function(){ P.canais[i].fixa=n(fixa.value); render(); save(); });
-      fre.addEventListener("input",function(){ P.canais[i].frete=n(fre.value); render(); save(); });
+      com.addEventListener("input",function(){ P.canais[i].com=n(com.value); render(); paramsChanged(); });
+      fixa.addEventListener("input",function(){ P.canais[i].fixa=n(fixa.value); render(); paramsChanged(); });
+      fre.addEventListener("input",function(){ P.canais[i].frete=n(fre.value); render(); paramsChanged(); });
       row.appendChild(name); row.appendChild(com); row.appendChild(fixa); row.appendChild(fre);
       box.appendChild(row);
     });
@@ -763,11 +815,35 @@
       " h = "+BRL.format(fph)+" por hora de impressão.";
   }
 
-  var savedT;
-  function flashSaved(){
-    var el=$("saved"); if(!el) return;
-    el.textContent="✓ salvo neste navegador";
-    clearTimeout(savedT); savedT=setTimeout(function(){ el.textContent=""; },1600);
+  var PKEYS=["materiais","canais","faixas"].concat(PFIELDS.map(function(f){ return f[1]; }));
+  function snapshot(o){ return JSON.stringify(PKEYS.map(function(k){ return o[k]; })); }
+  function isDirty(){ return snapshot(P)!==snapshot(load()); }
+  function savedLabel(){
+    var when=load().paramsSalvosEm;
+    return when ? "Salvo neste navegador em "+new Date(when).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})+"." : "";
+  }
+  function paramsStatus(txt){
+    var dirty=isDirty();
+    $("params-flag").hidden=!dirty; $("discard-params").hidden=!dirty;
+    $("saved").textContent = txt!==undefined ? txt :
+      dirty ? "Há alterações não salvas. Elas já valem no cálculo, mas se perdem ao fechar a página." : savedLabel();
+  }
+  function paramsChanged(){ paramsStatus(); }
+  function applyParams(source){
+    PKEYS.forEach(function(k){ P[k]=clone(source[k]); });
+    fillParams(); rebuildSelects(); readInputs(); render();
+  }
+  function saveParams(){
+    try{
+      var s={};
+      try{ s=JSON.parse(localStorage.getItem(LS))||{}; }catch(e){}
+      PKEYS.forEach(function(k){ s[k]=P[k]; });
+      s.entradas=P.entradas; s.paramsSalvosEm=new Date().toISOString();
+      localStorage.setItem(LS,JSON.stringify(s));
+      paramsStatus("✓ Parâmetros e custos fixos salvos. "+savedLabel());
+    }catch(e){
+      paramsStatus("Não foi possível salvar. O navegador bloqueou ou lotou o armazenamento.");
+    }
   }
 
   /* ---------- eventos ---------- */
@@ -777,19 +853,24 @@
     });
 
   PFIELDS.forEach(function(f){
-    $(f[0]).addEventListener("input",function(){ P[f[1]]=n($(f[0]).value); render(); save(); });
+    $(f[0]).addEventListener("input",function(){ P[f[1]]=n($(f[0]).value); render(); paramsChanged(); });
   });
 
   $("add-mat").addEventListener("click",function(){
     P.materiais.push({nome:"Novo material",preco:100});
-    renderMatList(); rebuildSelects(); render(); save();
+    renderMatList(); rebuildSelects(); render(); paramsChanged();
   });
 
+  $("save-params").addEventListener("click",saveParams);
+  $("discard-params").addEventListener("click",function(){
+    applyParams(load()); paramsStatus("Alterações descartadas. "+savedLabel());
+  });
   $("reset").addEventListener("click",function(){
-    if(!confirm("Restaurar todos os parâmetros e entradas para os valores padrão?")) return;
-    P=clone(DEFAULTS);
-    try{ localStorage.removeItem(LS); }catch(e){}
-    fillInputs(); fillParams(); readInputs(); render();
+    applyParams(DEFAULTS);
+    paramsStatus(isDirty() ? "Valores de exemplo carregados. Clique em salvar para mantê-los ou descarte para voltar aos seus." : "Os parâmetros já são os valores de exemplo.");
+  });
+  window.addEventListener("beforeunload",function(ev){
+    if(isDirty()){ ev.preventDefault(); ev.returnValue=""; }
   });
 
   /* tema */
@@ -825,6 +906,7 @@
      Os preços são copiados para o item no momento em que ele é adicionado:
      mudar parâmetros depois não altera orçamentos já montados ou salvos. */
   var LS_ORC=LS+"_orcamentos", LS_DRAFT=LS+"_rascunho";
+  var lastSaved=null;
   var DATE=new Intl.DateTimeFormat("pt-BR",{dateStyle:"short",timeStyle:"short"});
 
   function text(v){ return typeof v==="string" ? v : ""; }
@@ -894,6 +976,63 @@
     return b;
   }
 
+  // Só entram dados que o cliente pode ver: nada de custo, lucro, margem ou canal.
+  var screenTitle=document.title;
+  function buildPdf(q){
+    var area=$("print-area"); area.innerHTML="";
+    var page=el("table","page"), top=el("thead"), mid=el("tbody"), bottom=el("tfoot");
+    [top,mid,bottom].forEach(function(part){
+      var r=el("tr"); r.appendChild(el("td")); part.appendChild(r); page.appendChild(part);
+    });
+    var c=mid.querySelector("td");
+    var num=("00"+q.numero).slice(-Math.max(3,String(q.numero).length));
+
+    var head=el("div","head"), lockup=document.querySelector(".brand .lockup").cloneNode(true);
+    var doc=el("div","doc");
+    doc.appendChild(el("h2","","Orçamento"));
+    doc.appendChild(el("div","soft","nº "+num+" · "+new Date(q.criadoEm).toLocaleDateString("pt-BR")));
+    head.appendChild(lockup); head.appendChild(doc); c.appendChild(head);
+
+    var client=el("div","client");
+    client.appendChild(el("div","label","Cliente"));
+    client.appendChild(el("div","name",q.comprador));
+    if(q.contato) client.appendChild(el("div","",q.contato));
+    c.appendChild(client);
+
+    var items=el("table","items"), th=el("thead"), tb=el("tbody");
+    th.appendChild(row(["Item","Qtd","Valor unitário","Subtotal"],"th"));
+    q.itens.forEach(function(it){
+      var r=row([it.nome,NUM.format(it.qtd),BRL.format(it.precoUn),BRL.format(cents(it.precoUn*it.qtd))]);
+      if(it.material) r.firstChild.appendChild(el("div","soft","Material: "+it.material));
+      tb.appendChild(r);
+    });
+    items.appendChild(th); items.appendChild(tb); c.appendChild(items);
+
+    var sum=el("div","sum");
+    sum.appendChild(el("span","label","Total"));
+    sum.appendChild(el("strong","",BRL.format(total(q.itens))));
+    c.appendChild(sum);
+
+    if(q.obs){
+      var obs=el("div","obs");
+      obs.appendChild(el("div","label","Observações"));
+      obs.appendChild(el("div","",q.obs));
+      c.appendChild(obs);
+    }
+    c.appendChild(el("div","slogan","Ideias que ganham forma."));
+    area.appendChild(page);
+    return "Orçamento "+num+" - "+q.comprador.replace(/[\\\/:*?"<>|]+/g," ")+" - R&E Studio 3D";
+  }
+  function printQuote(q){
+    document.title=buildPdf(q);   // vira o nome sugerido do arquivo
+    document.body.classList.add("printing-quote");
+    window.print();
+  }
+  window.addEventListener("afterprint",function(){
+    document.body.classList.remove("printing-quote");
+    document.title=screenTitle;
+  });
+
   function renderDraft(){
     var has=draft.itens.length>0;
     $("draft-empty").hidden=has; $("draft-box").hidden=!has;
@@ -934,9 +1073,13 @@
     t.appendChild(head); t.appendChild(tb); wrap.appendChild(t); body.appendChild(wrap);
 
     var tools=el("div","tools");
+    var pdf=el("button","btn small primary","Gerar PDF para o cliente"); pdf.type="button";
+    pdf.addEventListener("click",function(){ printQuote(q); });
+    tools.appendChild(pdf);
     tools.appendChild(confirmButton("Excluir orçamento","btn small danger",function(){
       try{
         writeQuotes(readQuotes().filter(function(x){ return x.id!==q.id; }));
+        if(lastSaved && lastSaved.id===q.id){ lastSaved=null; $("last-pdf").hidden=true; say("quote-msg",""); }
         say("hist-msg","Orçamento nº "+q.numero+" excluído.");
         renderHistory();
       }catch(e){ say("hist-msg","Não foi possível excluir. O armazenamento do navegador não respondeu.",true); }
@@ -979,7 +1122,7 @@
       canal:canal.nome,margem:e.margem,qtd:e.qtd,precoUn:r.price,custoUn:c.total,lucroUn:r.profit}));
     saveDraft(); renderDraft();
     say("add-msg","Peça adicionada ao orçamento.");
-    say("quote-msg","");
+    say("quote-msg",""); $("last-pdf").hidden=true;
   });
 
   ["comprador","contato","obs"].forEach(function(id){
@@ -992,11 +1135,11 @@
     if(!draft.itens.length){ say("quote-msg","Adicione pelo menos uma peça antes de salvar.",true); return; }
     var buyer=draft.comprador.trim();
     if(!buyer){ say("quote-msg","Informe o nome do comprador.",true); $("comprador").focus(); return; }
-    var numero;
+    var numero, record;
     try{
       var list=readQuotes();
       numero=list.reduce(function(m,x){ return Math.max(m,x.numero); },0)+1;
-      list.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),numero:numero,
+      list.push(record={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),numero:numero,
         criadoEm:new Date().toISOString(),comprador:buyer,contato:draft.contato.trim(),
         obs:draft.obs.trim(),itens:draft.itens});
       writeQuotes(list);
@@ -1010,8 +1153,10 @@
     saveDraft(); renderDraft(); renderHistory();
     say("add-msg","");
     say("quote-msg","Orçamento nº "+numero+" salvo para "+buyer+".");
+    lastSaved=record; $("last-pdf").hidden=false;
   });
 
+  $("last-pdf").addEventListener("click",function(){ if(lastSaved) printQuote(lastSaved); });
   $("busca").addEventListener("input",renderHistory);
 
   $("export").addEventListener("click",function(){
@@ -1054,6 +1199,6 @@
 
   /* init */
   fillInputs(); fillParams(); readInputs(); applyTheme(); render();
-  renderDraft(); renderHistory();
+  renderDraft(); renderHistory(); paramsStatus();
 })();
 </script>
