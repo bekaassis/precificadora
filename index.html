@@ -186,6 +186,33 @@
   .foot code{background:var(--surface-2);padding:1px 5px;border-radius:4px;font-size:11.5px}
   .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
   .note{font-size:12px;color:var(--muted);margin:9px 0 0}
+  /* orçamentos */
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+  .btn.primary:focus-visible{outline-color:var(--ink)}
+  .btn.small{padding:5px 10px;font-size:12px}
+  .btn.danger{color:var(--bad);border-color:var(--bad)}
+  .addrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+  .field textarea{font:inherit;border:0;background:transparent;color:var(--ink);padding:9px 11px;
+    width:100%;outline:none;resize:vertical;min-height:62px}
+  .empty{color:var(--muted);font-size:13px;margin:0}
+  .total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    border-top:2px solid var(--line);margin:4px 0 16px;padding-top:12px;font-weight:600}
+  .total strong{font-family:"Fraunces",serif;font-size:28px;font-weight:600;
+    font-variant-numeric:tabular-nums}
+  .msg{font-size:12.5px;color:var(--good);margin:0}
+  .msg.err{color:var(--bad)}
+  .quote{border:1px solid var(--line);border-radius:11px;margin-top:10px;overflow:hidden}
+  .quote>summary{cursor:pointer;padding:11px 14px;display:flex;gap:6px 14px;flex-wrap:wrap;
+    justify-content:space-between;align-items:center}
+  .quote>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .quote .who{font-weight:600;overflow-wrap:anywhere}
+  .quote .meta{color:var(--muted);font-size:12.5px}
+  .quote .val{font-weight:600;font-variant-numeric:tabular-nums;margin-left:auto}
+  .quote .body{border-top:1px solid var(--line);padding:6px 14px 14px}
+  .quote .body p{margin:8px 0 0;font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+  .quote table.data td:first-child{white-space:normal;min-width:150px;overflow-wrap:anywhere}
+  .quote table.data .sub{color:var(--muted);font-size:11.5px}
   @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -296,6 +323,11 @@
         <div class="stat"><div class="k">Markup s/ custo</div><div class="v" id="s-markup">—</div></div>
       </div>
 
+      <div class="addrow">
+        <button class="btn primary" type="button" id="add-item">Adicionar peça ao orçamento</button>
+        <p class="msg" id="add-msg" role="status"></p>
+      </div>
+
       <div class="card" aria-labelledby="h-bd">
         <div class="hd"><h2 id="h-bd">Composição do custo</h2></div>
         <div class="bd">
@@ -306,6 +338,50 @@
       </div>
     </section>
   </div>
+
+  <!-- ORÇAMENTO DO PEDIDO -->
+  <section class="card" style="margin-top:18px" aria-labelledby="h-orc">
+    <div class="hd"><h2 id="h-orc">Orçamento do pedido</h2><span class="note" style="margin:0" id="draft-count"></span></div>
+    <div class="bd">
+      <p class="empty" id="draft-empty">Nenhuma peça ainda. Calcule o preço acima e clique em “Adicionar peça ao orçamento”.</p>
+      <div id="draft-box" hidden>
+        <div class="tablewrap">
+          <table class="data" id="draft-table">
+            <thead><tr><th>Peça</th><th>Canal</th><th>Qtd</th><th>Preço/un</th><th>Subtotal</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="total"><span>Total do pedido</span><strong id="draft-total"></strong></div>
+      </div>
+      <form id="quote-form" novalidate>
+        <div class="row2">
+          <div class="field"><label for="comprador">Comprador (obrigatório)</label><div class="in"><input type="text" id="comprador" autocomplete="off" maxlength="120"></div></div>
+          <div class="field"><label for="contato">Contato (telefone, e-mail ou @)</label><div class="in"><input type="text" id="contato" autocomplete="off" maxlength="120"></div></div>
+        </div>
+        <div class="field"><label for="obs">Observações (prazo, cor, entrega, pagamento)</label><div class="in"><textarea id="obs" maxlength="1000"></textarea></div></div>
+        <div class="tools">
+          <button class="btn primary" type="submit">Salvar orçamento</button>
+          <p class="msg" id="quote-msg" role="status"></p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ORÇAMENTOS SALVOS -->
+  <section class="card" style="margin-top:18px" aria-labelledby="h-hist">
+    <div class="hd"><h2 id="h-hist">Orçamentos salvos</h2><span class="note" style="margin:0" id="hist-count"></span></div>
+    <div class="bd">
+      <div class="field"><label for="busca">Buscar por comprador, contato, peça ou número</label><div class="in"><input type="search" id="busca" autocomplete="off"></div></div>
+      <div id="hist-list"></div>
+      <div class="tools">
+        <button class="btn" type="button" id="export">Baixar backup</button>
+        <button class="btn" type="button" id="import">Restaurar de um backup</button>
+        <input type="file" id="import-file" accept="application/json,.json" hidden>
+        <p class="msg" id="hist-msg" role="status"></p>
+      </div>
+      <p class="note">Os orçamentos ficam salvos apenas neste navegador e neste aparelho. Limpar os dados do navegador apaga tudo, então baixe um backup com frequência. O backup contém dados dos compradores: não o envie para o repositório do GitHub.</p>
+    </div>
+  </section>
 
   <!-- CANAIS -->
   <section class="card" style="margin-top:18px" aria-labelledby="h-ch">
@@ -745,7 +821,239 @@
     try{ localStorage.setItem(LS+"_params",$("params").open?"1":"0"); }catch(e){}
   });
 
+  /* ---------- orçamentos ----------
+     Os preços são copiados para o item no momento em que ele é adicionado:
+     mudar parâmetros depois não altera orçamentos já montados ou salvos. */
+  var LS_ORC=LS+"_orcamentos", LS_DRAFT=LS+"_rascunho";
+  var DATE=new Intl.DateTimeFormat("pt-BR",{dateStyle:"short",timeStyle:"short"});
+
+  function text(v){ return typeof v==="string" ? v : ""; }
+  function cents(v){ return Math.round(n(v)*100)/100; }
+  function cleanItem(i){
+    i=i||{};
+    return {nome:text(i.nome),material:text(i.material),peso:n(i.peso),tempo:n(i.tempo),
+      canal:text(i.canal),margem:n(i.margem),qtd:n(i.qtd),precoUn:cents(i.precoUn),
+      custoUn:n(i.custoUn),lucroUn:n(i.lucroUn)};
+  }
+  function total(items){
+    return cents(items.reduce(function(s,i){ return s+i.precoUn*i.qtd; },0));
+  }
+  function validQuote(q){
+    return q && typeof q.id==="string" && text(q.comprador) && Array.isArray(q.itens) &&
+      q.itens.length>0 && isFinite(Date.parse(q.criadoEm));
+  }
+  function cleanQuote(q){
+    return {id:q.id,numero:n(q.numero),criadoEm:q.criadoEm,comprador:text(q.comprador),
+      contato:text(q.contato),obs:text(q.obs),itens:q.itens.map(cleanItem)};
+  }
+
+  // Lança erro se o armazenamento estiver ilegível, para nunca sobrescrever o que já existe.
+  function readQuotes(){
+    var raw=localStorage.getItem(LS_ORC);
+    if(!raw) return [];
+    var list=JSON.parse(raw);
+    if(!Array.isArray(list) || !list.every(validQuote)) throw new Error("formato inválido");
+    return list.map(cleanQuote);
+  }
+  function writeQuotes(list){ localStorage.setItem(LS_ORC,JSON.stringify(list)); }
+
+  var draft=(function(){
+    var d={itens:[],comprador:"",contato:"",obs:""};
+    try{
+      var s=JSON.parse(localStorage.getItem(LS_DRAFT));
+      if(s){ d.itens=(s.itens||[]).map(cleanItem); d.comprador=text(s.comprador);
+        d.contato=text(s.contato); d.obs=text(s.obs); }
+    }catch(e){}
+    return d;
+  })();
+  function saveDraft(){ try{ localStorage.setItem(LS_DRAFT,JSON.stringify(draft)); }catch(e){} }
+
+  function say(id,txt,isErr){
+    var el=$(id); el.textContent=txt; el.className="msg"+(isErr?" err":"");
+  }
+  function el(tag,cls,txt){
+    var x=document.createElement(tag);
+    if(cls) x.className=cls;
+    if(txt!==undefined) x.textContent=txt;
+    return x;
+  }
+  function row(cells,tag){
+    var r=el("tr");
+    cells.forEach(function(c){ r.appendChild(el(tag||"td","",c)); });
+    return r;
+  }
+  // exclusão em dois cliques, sem caixa de diálogo
+  function confirmButton(label,cls,action){
+    var b=el("button",cls,label); b.type="button";
+    var armed=false, timer;
+    b.addEventListener("click",function(){
+      if(armed){ clearTimeout(timer); action(); return; }
+      armed=true; b.textContent="Clique de novo para excluir";
+      timer=setTimeout(function(){ armed=false; b.textContent=label; },4000);
+    });
+    return b;
+  }
+
+  function renderDraft(){
+    var has=draft.itens.length>0;
+    $("draft-empty").hidden=has; $("draft-box").hidden=!has;
+    $("draft-count").textContent = has ? draft.itens.length+(draft.itens.length===1?" item":" itens") : "";
+    var tb=$("draft-table").querySelector("tbody"); tb.innerHTML="";
+    draft.itens.forEach(function(it,i){
+      var r=row([it.nome,it.canal,NUM.format(it.qtd),BRL.format(it.precoUn),BRL.format(cents(it.precoUn*it.qtd))]);
+      var td=el("td"), b=el("button","btn small","Remover"); b.type="button";
+      b.setAttribute("aria-label","Remover "+it.nome);
+      b.addEventListener("click",function(){ draft.itens.splice(i,1); saveDraft(); renderDraft(); });
+      td.appendChild(b); r.appendChild(td); tb.appendChild(r);
+    });
+    $("draft-total").textContent=BRL.format(total(draft.itens));
+  }
+
+  function quoteNode(q,isOpen){
+    var d=el("details","quote"); d.dataset.id=q.id; d.open=isOpen;
+    var s=el("summary");
+    var left=el("span");
+    left.appendChild(el("span","who",q.comprador));
+    left.appendChild(el("span","meta","  nº "+q.numero+" · "+DATE.format(new Date(q.criadoEm))));
+    s.appendChild(left);
+    s.appendChild(el("span","val",BRL.format(total(q.itens))));
+    d.appendChild(s);
+
+    var body=el("div","body");
+    if(q.contato) body.appendChild(el("p","","Contato: "+q.contato));
+    if(q.obs) body.appendChild(el("p","","Observações: "+q.obs));
+    var wrap=el("div","tablewrap"), t=el("table","data"), head=el("thead"), tb=el("tbody");
+    head.appendChild(row(["Peça e canal","Qtd","Preço/un","Subtotal","Lucro previsto"],"th"));
+    q.itens.forEach(function(it){
+      var r=row([it.nome,NUM.format(it.qtd),BRL.format(it.precoUn),
+        BRL.format(cents(it.precoUn*it.qtd)),BRL.format(it.lucroUn*it.qtd)]);
+      r.firstChild.appendChild(el("div","sub",it.material+" · "+NUM.format(it.peso)+" g · "+NUM.format(it.tempo)+" h"));
+      r.firstChild.appendChild(el("div","sub",it.canal));
+      tb.appendChild(r);
+    });
+    t.appendChild(head); t.appendChild(tb); wrap.appendChild(t); body.appendChild(wrap);
+
+    var tools=el("div","tools");
+    tools.appendChild(confirmButton("Excluir orçamento","btn small danger",function(){
+      try{
+        writeQuotes(readQuotes().filter(function(x){ return x.id!==q.id; }));
+        say("hist-msg","Orçamento nº "+q.numero+" excluído.");
+        renderHistory();
+      }catch(e){ say("hist-msg","Não foi possível excluir. O armazenamento do navegador não respondeu.",true); }
+    }));
+    body.appendChild(tools); d.appendChild(body);
+    return d;
+  }
+
+  function norm(v){ return v.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""); }
+
+  function renderHistory(){
+    var box=$("hist-list"), open={};
+    Array.prototype.forEach.call(box.querySelectorAll("details[open]"),function(d){ open[d.dataset.id]=true; });
+    box.innerHTML="";
+    var list;
+    try{ list=readQuotes(); }
+    catch(e){
+      $("hist-count").textContent="";
+      box.appendChild(el("p","msg err","Não foi possível ler os orçamentos salvos neste navegador. Nada foi apagado."));
+      return;
+    }
+    $("hist-count").textContent = list.length ? list.length+" salvo"+(list.length===1?"":"s") : "";
+    var q=norm($("busca").value.trim());
+    var shown=list.filter(function(x){
+      return !q || norm([x.comprador,x.contato,"nº "+x.numero]
+        .concat(x.itens.map(function(i){ return i.nome; })).join(" ")).indexOf(q)>=0;
+    }).sort(function(a,b){ return Date.parse(b.criadoEm)-Date.parse(a.criadoEm); });
+    if(!shown.length)
+      box.appendChild(el("p","empty", list.length ? "Nenhum orçamento corresponde à busca." : "Nenhum orçamento salvo ainda."));
+    shown.forEach(function(x){ box.appendChild(quoteNode(x,!!open[x.id])); });
+  }
+
+  $("add-item").addEventListener("click",function(){
+    readInputs();
+    var e=P.entradas, canal=P.canais[e.canalIdx]||P.canais[0];
+    var c=unitCost(e), r=priceFor(c.total,canal,e.margem/100);
+    if(!r.ok){ say("add-msg","Ajuste a margem antes de adicionar: não há preço possível.",true); return; }
+    var mat=P.materiais[e.materialIdx]||{nome:""};
+    draft.itens.push(cleanItem({nome:e.nome.trim()||"Peça sem nome",material:mat.nome,peso:e.peso,tempo:e.tempo,
+      canal:canal.nome,margem:e.margem,qtd:e.qtd,precoUn:r.price,custoUn:c.total,lucroUn:r.profit}));
+    saveDraft(); renderDraft();
+    say("add-msg","Peça adicionada ao orçamento.");
+    say("quote-msg","");
+  });
+
+  ["comprador","contato","obs"].forEach(function(id){
+    $(id).value=draft[id];
+    $(id).addEventListener("input",function(){ draft[id]=$(id).value; saveDraft(); });
+  });
+
+  $("quote-form").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    if(!draft.itens.length){ say("quote-msg","Adicione pelo menos uma peça antes de salvar.",true); return; }
+    var buyer=draft.comprador.trim();
+    if(!buyer){ say("quote-msg","Informe o nome do comprador.",true); $("comprador").focus(); return; }
+    var numero;
+    try{
+      var list=readQuotes();
+      numero=list.reduce(function(m,x){ return Math.max(m,x.numero); },0)+1;
+      list.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),numero:numero,
+        criadoEm:new Date().toISOString(),comprador:buyer,contato:draft.contato.trim(),
+        obs:draft.obs.trim(),itens:draft.itens});
+      writeQuotes(list);
+    }catch(e){
+      say("quote-msg","Não foi possível salvar. O navegador bloqueou ou lotou o armazenamento; o rascunho continua na tela.",true);
+      return;
+    }
+    draft={itens:[],comprador:"",contato:"",obs:""};
+    ["comprador","contato","obs"].forEach(function(id){ $(id).value=""; });
+    $("busca").value="";
+    saveDraft(); renderDraft(); renderHistory();
+    say("add-msg","");
+    say("quote-msg","Orçamento nº "+numero+" salvo para "+buyer+".");
+  });
+
+  $("busca").addEventListener("input",renderHistory);
+
+  $("export").addEventListener("click",function(){
+    var list;
+    try{ list=readQuotes(); }catch(e){ say("hist-msg","Não foi possível ler os orçamentos.",true); return; }
+    if(!list.length){ say("hist-msg","Ainda não há orçamentos para incluir no backup.",true); return; }
+    var url=URL.createObjectURL(new Blob([JSON.stringify({orcamentos:list},null,2)],{type:"application/json"}));
+    var a=el("a"); a.href=url;
+    a.download="orcamentos-re-studio-"+new Date().toISOString().slice(0,10)+".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },1000);
+    say("hist-msg","Backup com "+list.length+" orçamento(s) gerado.");
+  });
+
+  $("import").addEventListener("click",function(){ $("import-file").click(); });
+  $("import-file").addEventListener("change",function(){
+    var file=this.files[0]; this.value="";
+    if(!file) return;
+    file.text().then(function(raw){
+      var incoming=JSON.parse(raw).orcamentos;
+      if(!Array.isArray(incoming) || !incoming.every(validQuote)) throw new Error("formato inválido");
+      var list=readQuotes(), ids={}, added=0;
+      var top=list.reduce(function(m,x){ return Math.max(m,x.numero); },0), used={};
+      list.forEach(function(x){ ids[x.id]=true; used[x.numero]=true; });
+      incoming.map(cleanQuote).forEach(function(x){
+        if(ids[x.id]) return;                       // já existe: mantém a versão atual
+        if(used[x.numero] || x.numero<1) x.numero=++top;
+        top=Math.max(top,x.numero); used[x.numero]=true; ids[x.id]=true;
+        list.push(x); added++;
+      });
+      writeQuotes(list); renderHistory();
+      say("hist-msg",added+" orçamento(s) restaurado(s). Os que já existiam foram mantidos.");
+    }).catch(function(){
+      say("hist-msg","Não foi possível restaurar. Escolha um arquivo de backup gerado por esta precificadora.",true);
+    });
+  });
+
+  // mantém a lista atualizada se houver outra aba aberta
+  window.addEventListener("storage",function(ev){ if(ev.key===LS_ORC) renderHistory(); });
+
   /* init */
   fillInputs(); fillParams(); readInputs(); applyTheme(); render();
+  renderDraft(); renderHistory();
 })();
 </script>

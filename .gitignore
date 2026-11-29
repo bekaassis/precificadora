@@ -1,0 +1,3 @@
+# backups de orçamentos contêm dados de compradores: nunca publicar
+orcamentos-*.json
+.DS_Store
